@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="FuriModManager.Desktop.MainWindow"
+        Title="Furi Mod Manager" Width="760" Height="620" MinWidth="560" MinHeight="420">
+  <ScrollViewer>
+    <StackPanel Margin="28" Spacing="18">
+      <TextBlock Text="Furi Mod Manager" FontSize="30" FontWeight="Bold" />
+      <TextBlock Text="{Binding GameMessage}" TextWrapping="Wrap" />
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" />
+      <TextBlock Text="{Binding Error}" Foreground="IndianRed" TextWrapping="Wrap" IsVisible="{Binding HasError}" />
+
+      <ItemsControl ItemsSource="{Binding Mods}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}" FontSize="19" FontWeight="SemiBold" />
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Description}" TextWrapping="Wrap" Margin="0,7,20,7" />
+                <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Spacing="14">
+                  <TextBlock Text="{Binding Version}" />
+                  <TextBlock Text="{Binding Status}" FontWeight="SemiBold" />
+                </StackPanel>
+                <StackPanel Grid.Row="0" Grid.RowSpan="3" Grid.Column="1"
+                            VerticalAlignment="Center" Spacing="8">
+                  <Button Content="{Binding InstallLabel}" Command="{Binding InstallCommand}" MinWidth="100" />
+                  <Button Content="{Binding UninstallLabel}" Command="{Binding UninstallCommand}"
+                          IsVisible="{Binding IsUninstallVisible}" MinWidth="100" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</Window>

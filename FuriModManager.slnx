@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FuriModManager.Core/FuriModManager.Core.csproj" />
+    <Project Path="src/FuriModManager.Desktop/FuriModManager.Desktop.csproj" />
+    <Project Path="src/FuriModManager.Infrastructure/FuriModManager.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FuriModManager.Tests/FuriModManager.Tests.csproj" />
+  </Folder>
+</Solution>

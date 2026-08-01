@@ -1,0 +1,26 @@
+[
+  {
+    "id": "promenade-speedrun",
+    "name": "Promenade Speedrun Mode",
+    "description": "Adds Promenade difficulty to practice and speedrun modes.",
+    "repository": "cmnemoi/FuriPromenadeSpeedrunMode",
+    "asset": "PromenadeSpeedrunMode.dll",
+    "installFolder": "PromenadeSpeedrunMode"
+  },
+  {
+    "id": "no-star-skip",
+    "name": "Star Skip patch",
+    "description": "Fixes the \"Star Skip\" bug.",
+    "repository": "cmnemoi/FuriNoStarSkip",
+    "asset": "NoStarSkip.dll",
+    "installFolder": "NoStarSkip"
+  },
+  {
+    "id": "custom-boss-order",
+    "name": "Custom Boss Order",
+    "description": "Allows to play speedrun mode in random or reversed order.",
+    "repository": "cmnemoi/FuriCustomBossOrder",
+    "asset": "FuriReverseBossOrder.dll",
+    "installFolder": "CustomBossOrder"
+  }
+]

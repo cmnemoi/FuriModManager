@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="SearchingGame" xml:space="preserve">
+    <value>Recherche de Furi…</value>
+  </data>
+  <data name="GameFound" xml:space="preserve">
+    <value>Furi détecté : {0}</value>
+  </data>
+  <data name="Install" xml:space="preserve">
+    <value>Installer</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Mettre à jour</value>
+  </data>
+  <data name="Uninstall" xml:space="preserve">
+    <value>Désinstaller</value>
+  </data>
+  <data name="StatusNotInstalled" xml:space="preserve">
+    <value>Non installé</value>
+  </data>
+  <data name="StatusInstalledUnknownVersion" xml:space="preserve">
+    <value>Installé (version inconnue)</value>
+  </data>
+  <data name="StatusInstalledVersion" xml:space="preserve">
+    <value>Installé ({0})</value>
+  </data>
+  <data name="StatusInstalling" xml:space="preserve">
+    <value>Installation…</value>
+  </data>
+  <data name="StatusUninstalling" xml:space="preserve">
+    <value>Désinstallation…</value>
+  </data>
+  <data name="LatestVersion" xml:space="preserve">
+    <value>Dernière version : {0}</value>
+  </data>
+  <data name="VersionUnavailable" xml:space="preserve">
+    <value>Version indisponible</value>
+  </data>
+  <data name="ErrorFormat" xml:space="preserve">
+    <value>Erreur : {0}</value>
+  </data>
+
+  <data name="Unexpected" xml:space="preserve">
+    <value>Une erreur inattendue s’est produite. Vous pouvez réessayer.</value>
+  </data>
+  <data name="GameNotFound" xml:space="preserve">
+    <value>Furi est introuvable dans vos bibliothèques Steam.</value>
+  </data>
+  <data name="GameIsRunning" xml:space="preserve">
+    <value>Fermez Furi avant de modifier les mods.</value>
+  </data>
+  <data name="FrameworkAlreadyInstalled" xml:space="preserve">
+    <value>BepInEx est déjà installé et ne sera pas écrasé.</value>
+  </data>
+  <data name="FrameworkUnrecognized" xml:space="preserve">
+    <value>Une installation BepInEx incomplète ou non reconnue existe déjà. Rien n’a été modifié.</value>
+  </data>
+  <data name="PackageUnsafe" xml:space="preserve">
+    <value>Le paquet BepInEx contient une entrée dangereuse. Rien n’a été extrait.</value>
+  </data>
+  <data name="CatalogEmpty" xml:space="preserve">
+    <value>Le catalogue de mods embarqué est vide.</value>
+  </data>
+  <data name="CatalogEntryUnsafe" xml:space="preserve">
+    <value>Le catalogue de mods embarqué contient une entrée invalide.</value>
+  </data>
+  <data name="RepositoryInvalid" xml:space="preserve">
+    <value>Ce mod déclare un dépôt invalide.</value>
+  </data>
+  <data name="ReleaseNotFound" xml:space="preserve">
+    <value>Aucune version publiée n’a été trouvée pour ce mod.</value>
+  </data>
+  <data name="AssetNotFound" xml:space="preserve">
+    <value>Le fichier attendu est absent de la dernière version de ce mod.</value>
+  </data>
+</root>

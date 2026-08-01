@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <!-- A single runnable artifact; never a stale publish buried under bin/. -->
+    <PublishDir>$(MSBuildThisFileDirectory)../../dist/$(RuntimeIdentifier)/</PublishDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.18" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.18" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../FuriModManager.Core/FuriModManager.Core.csproj" />
+    <ProjectReference Include="../FuriModManager.Infrastructure/FuriModManager.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
