@@ -1,0 +1,57 @@
+name: Continous Delivery
+
+on:
+  workflow_run:
+    workflows: ["Continous Integration"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    name: Release app
+    runs-on: ubuntu-latest
+    # Nothing ships if the tests are red.
+    if: github.event.workflow_run.conclusion == 'success'
+    steps:
+      # Opens/updates the release PR; once merged, creates the tag and the release.
+      - uses: googleapis/release-please-action@v4
+        id: release
+        name: Create Release PR
+        with:
+          release-type: simple
+
+      - uses: actions/checkout@v4
+        name: Checkout
+        if: steps.release.outputs.release_created
+
+      - uses: actions/setup-dotnet@v4
+        name: Setup .NET
+        if: steps.release.outputs.release_created
+        with:
+          dotnet-version: "10.x"
+
+      # Both executables build from Linux: self-contained, no native compilation.
+      - name: Publish
+        if: steps.release.outputs.release_created
+        run: |
+          for rid in win-x64 linux-x64; do
+            dotnet publish src/FuriModManager.Desktop -c Release -r $rid --self-contained \
+              -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None
+          done
+          mv dist/win-x64/FuriModManager.Desktop.exe dist/FuriModManager-win-x64.exe
+          mv dist/linux-x64/FuriModManager.Desktop dist/FuriModManager-linux-x64
+          # The .tar.gz keeps the executable bit, unlike a directly downloaded binary.
+          tar -C dist -czf dist/FuriModManager-linux-x64.tar.gz FuriModManager-linux-x64
+
+      - name: Upload assets
+        if: steps.release.outputs.release_created
+        run: >
+          gh release upload "${{ steps.release.outputs.tag_name }}"
+          dist/FuriModManager-win-x64.exe
+          dist/FuriModManager-linux-x64.tar.gz
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
