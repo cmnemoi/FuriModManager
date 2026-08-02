@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/cmnemoi/FuriModManager/compare/v1.2.0...v1.3.0) (2026-08-02)
+
+
+### Features
+
+* New app UI ([e5734aa](https://github.com/cmnemoi/FuriModManager/commit/e5734aad148e2c58bbb8da51815209c1759addc9))
+
 ## [1.2.0](https://github.com/cmnemoi/FuriModManager/compare/v1.1.0...v1.2.0) (2026-08-02)
 
 
