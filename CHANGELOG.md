@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/cmnemoi/FuriModManager/compare/v1.1.0...v1.2.0) (2026-08-02)
+
+
+### Features
+
+* show when mods are out of date ([053c22c](https://github.com/cmnemoi/FuriModManager/commit/053c22c0ea3dc4f36bb19736de53bfb648fd7f83))
+
 ## [1.1.0](https://github.com/cmnemoi/FuriModManager/compare/v1.0.0...v1.1.0) (2026-08-02)
 
 
