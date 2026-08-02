@@ -1,0 +1,195 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Styles.Resources>
+    <!--
+      Palette : "void + duotone néon", direction Furi.
+      Fond quasi noir, deux accents saturés (magenta = action/danger, cyan = état installé/positif).
+    -->
+    <Color x:Key="VoidBg">#0A0A0F</Color>
+    <Color x:Key="PanelBg">#12121A</Color>
+    <Color x:Key="PanelBorder">#26263A</Color>
+    <Color x:Key="NeonMagenta">#FF2E6C</Color>
+    <Color x:Key="NeonCyan">#2EE6FF</Color>
+    <Color x:Key="AmberWarn">#FFB627</Color>
+    <Color x:Key="TextPrimary">#F5F5FA</Color>
+    <Color x:Key="TextMuted">#8C8CA5</Color>
+
+    <SolidColorBrush x:Key="VoidBgBrush" Color="{StaticResource VoidBg}" />
+    <SolidColorBrush x:Key="PanelBgBrush" Color="{StaticResource PanelBg}" />
+    <SolidColorBrush x:Key="PanelBorderBrush" Color="{StaticResource PanelBorder}" />
+    <SolidColorBrush x:Key="NeonMagentaBrush" Color="{StaticResource NeonMagenta}" />
+    <SolidColorBrush x:Key="NeonCyanBrush" Color="{StaticResource NeonCyan}" />
+    <SolidColorBrush x:Key="AmberWarnBrush" Color="{StaticResource AmberWarn}" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimary}" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMuted}" />
+    <SolidColorBrush x:Key="MagentaHoverFill" Color="#FF2E6C" Opacity="0.14" />
+    <SolidColorBrush x:Key="MutedHoverFill" Color="#FFFFFF" Opacity="0.06" />
+
+    <!--
+      Rajdhani / Oxanium (OFL, Google Fonts) : display anguleuse façon écran de boss.
+      Si tu n'embarques pas les fichiers de police, ces familles retombent sur le fallback système.
+      Pour un rendu identique sur toutes les machines : télécharge les .ttf et mets-les dans
+      Assets/Fonts/, puis remplace "Rajdhani" par "avares://FuriModManager.Desktop/Assets/Fonts#Rajdhani".
+    -->
+    <FontFamily x:Key="DisplayFont">Rajdhani,Oxanium,Segoe UI Semibold,sans-serif</FontFamily>
+    <FontFamily x:Key="BodyFont">Inter,Segoe UI,sans-serif</FontFamily>
+    <FontFamily x:Key="MonoFont">JetBrains Mono,Cascadia Mono,Consolas,monospace</FontFamily>
+  </Styles.Resources>
+
+  <!-- ===== Fond de fenêtre ===== -->
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{StaticResource VoidBgBrush}" />
+    <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+  </Style>
+
+  <!-- ===== Typographie ===== -->
+  <Style Selector="TextBlock.eyebrow">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource NeonCyanBrush}" />
+    <Setter Property="LetterSpacing" Value="4" />
+  </Style>
+
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontSize" Value="36" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.gamepath">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.modname">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontSize" Value="21" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.description">
+    <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+
+  <Style Selector="TextBlock.mono">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.status">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="1" />
+    <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.status.lit">
+    <Setter Property="Foreground" Value="{StaticResource NeonCyanBrush}" />
+  </Style>
+
+  <!-- ===== Bannières erreur / notice ===== -->
+  <Style Selector="TextBlock.error">
+    <Setter Property="Foreground" Value="{StaticResource NeonMagentaBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.notice">
+    <Setter Property="Foreground" Value="{StaticResource AmberWarnBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- ===== Card de mod ===== -->
+  <Style Selector="Border.modcard">
+    <Setter Property="Background" Value="{StaticResource PanelBgBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource PanelBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.modcard:pointerover">
+    <Setter Property="BorderBrush" Value="{StaticResource NeonCyanBrush}" />
+    <!-- Si "BoxShadow" n'est pas reconnu par ta version d'Avalonia, supprime cette ligne : le reste du style fonctionne sans. -->
+    <Setter Property="BoxShadow" Value="0 0 18 0 #302EE6FF" />
+  </Style>
+
+  <!-- bande d'accent verticale à gauche de la card, allumée si le mod est installé -->
+  <Style Selector="Border.accentstrip">
+    <Setter Property="Background" Value="{StaticResource PanelBorderBrush}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.2" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.accentstrip.lit">
+    <Setter Property="Background" Value="{StaticResource NeonMagentaBrush}" />
+  </Style>
+
+  <!-- jauge segmentée façon barre de vie de boss -->
+  <Style Selector="Rectangle.segment">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="6" />
+    <Setter Property="Fill" Value="Transparent" />
+    <Setter Property="Stroke" Value="{StaticResource TextMutedBrush}" />
+    <Setter Property="StrokeThickness" Value="1" />
+  </Style>
+  <Style Selector="Rectangle.segment.lit">
+    <Setter Property="Fill" Value="{StaticResource NeonCyanBrush}" />
+    <Setter Property="Stroke" Value="{StaticResource NeonCyanBrush}" />
+  </Style>
+
+  <!-- ===== Boutons ===== -->
+  <Style Selector="Button.action">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{StaticResource NeonMagentaBrush}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="18,8" />
+    <Setter Property="MinWidth" Value="108" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.action:pointerover">
+    <Setter Property="Background" Value="{StaticResource MagentaHoverFill}" />
+    <Setter Property="RenderTransform" Value="scale(1.03)" />
+  </Style>
+  <Style Selector="Button.action:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.97)" />
+  </Style>
+
+  <Style Selector="Button.uninstall">
+    <Setter Property="BorderBrush" Value="{StaticResource TextMutedBrush}" />
+  </Style>
+  <Style Selector="Button.uninstall:pointerover">
+    <Setter Property="Background" Value="{StaticResource MutedHoverFill}" />
+  </Style>
+
+  <!-- ===== ProgressBar ===== -->
+  <Style Selector="ProgressBar.scan">
+    <Setter Property="Height" Value="3" />
+    <Setter Property="Background" Value="{StaticResource PanelBorderBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource NeonCyanBrush}" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+
+</Styles>

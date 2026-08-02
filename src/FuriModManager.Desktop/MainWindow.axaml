@@ -1,32 +1,56 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="FuriModManager.Desktop.MainWindow"
-        Title="Furi Mod Manager" Width="760" Height="620" MinWidth="560" MinHeight="420">
+        Title="Furi Mod Manager" Width="780" Height="640" MinWidth="580" MinHeight="440">
   <ScrollViewer>
-    <StackPanel Margin="28" Spacing="18">
-      <TextBlock Text="Furi Mod Manager" FontSize="30" FontWeight="Bold" />
-      <TextBlock Text="{Binding GameMessage}" TextWrapping="Wrap" />
-      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" />
-      <TextBlock Text="{Binding Error}" Foreground="IndianRed" TextWrapping="Wrap" IsVisible="{Binding HasError}" />
-      <TextBlock Text="{Binding Notice}" Foreground="Goldenrod" TextWrapping="Wrap" IsVisible="{Binding HasNotice}" />
+    <StackPanel Margin="32" Spacing="20">
+
+      <StackPanel Spacing="4">
+        <TextBlock Classes="eyebrow" Text="GAME MODDING" />
+        <TextBlock Classes="title" Text="FURI MOD MANAGER" />
+        <TextBlock Classes="gamepath" Text="{Binding GameMessage}" TextWrapping="Wrap" Margin="0,4,0,0" />
+      </StackPanel>
+
+      <ProgressBar Classes="scan" IsIndeterminate="True" IsVisible="{Binding IsLoading}" />
+      <TextBlock Classes="error" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding HasError}" />
+      <TextBlock Classes="notice" Text="{Binding Notice}" TextWrapping="Wrap" IsVisible="{Binding HasNotice}" />
 
       <ItemsControl ItemsSource="{Binding Mods}">
         <ItemsControl.ItemTemplate>
           <DataTemplate>
-            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
-              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}" FontSize="19" FontWeight="SemiBold" />
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Description}" TextWrapping="Wrap" Margin="0,7,20,7" />
-                <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Spacing="14">
-                  <TextBlock Text="{Binding Version}" />
-                  <TextBlock Text="{Binding Status}" FontWeight="SemiBold" />
+            <Border Classes="modcard" Margin="0,0,0,14">
+              <Grid ColumnDefinitions="4,Auto,*,Auto">
+
+                <!-- bande d'accent : allumée si le mod est installé -->
+                <Border Grid.Column="0" Classes="accentstrip" Classes.lit="{Binding IsUninstallVisible}" />
+
+                <StackPanel Grid.Column="2" Margin="20,18,20,18" Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Classes="modname" Text="{Binding Name}" />
+
+                    <!-- jauge segmentée façon barre de vie de boss -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                      <Rectangle Classes="segment" Classes.lit="{Binding IsUninstallVisible}" />
+                      <Rectangle Classes="segment" Classes.lit="{Binding IsUninstallVisible}" />
+                      <Rectangle Classes="segment" Classes.lit="{Binding IsUninstallVisible}" />
+                      <Rectangle Classes="segment" Classes.lit="{Binding IsUninstallVisible}" />
+                      <Rectangle Classes="segment" Classes.lit="{Binding IsUninstallVisible}" />
+                    </StackPanel>
+                  </Grid>
+
+                  <TextBlock Classes="description" Text="{Binding Description}" TextWrapping="Wrap" />
+
+                  <StackPanel Orientation="Horizontal" Spacing="16">
+                    <TextBlock Classes="mono" Text="{Binding Version}" />
+                    <TextBlock Classes="status" Classes.lit="{Binding IsUninstallVisible}" Text="{Binding Status}" />
+                  </StackPanel>
                 </StackPanel>
-                <StackPanel Grid.Row="0" Grid.RowSpan="3" Grid.Column="1"
-                            VerticalAlignment="Center" Spacing="8">
-                  <Button Content="{Binding InstallLabel}" Command="{Binding InstallCommand}"
-                          IsVisible="{Binding IsInstallVisible}" MinWidth="100" />
-                  <Button Content="{Binding UninstallLabel}" Command="{Binding UninstallCommand}"
-                          IsVisible="{Binding IsUninstallVisible}" MinWidth="100" />
+
+                <StackPanel Grid.Column="3" Margin="0,18,20,18" VerticalAlignment="Center" Spacing="8">
+                  <Button Classes="action" Content="{Binding InstallLabel}" Command="{Binding InstallCommand}"
+                          IsVisible="{Binding IsInstallVisible}" />
+                  <Button Classes="action uninstall" Content="{Binding UninstallLabel}" Command="{Binding UninstallCommand}"
+                          IsVisible="{Binding IsUninstallVisible}" />
                 </StackPanel>
               </Grid>
             </Border>
