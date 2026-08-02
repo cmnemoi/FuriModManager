@@ -37,6 +37,12 @@
   <data name="StatusInstalledVersion" xml:space="preserve">
     <value>Installé ({0})</value>
   </data>
+  <data name="StatusUpdateAvailable" xml:space="preserve">
+    <value>Mise à jour disponible ({0} → {1})</value>
+  </data>
+  <data name="StatusUpToDate" xml:space="preserve">
+    <value>À jour</value>
+  </data>
   <data name="StatusInstalling" xml:space="preserve">
     <value>Installation…</value>
   </data>

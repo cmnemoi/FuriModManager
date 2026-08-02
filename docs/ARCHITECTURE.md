@@ -101,16 +101,16 @@ public sealed class Mod(
     public ModInstallation? Installation => _installation;
 
     public ModStatus Status =>
-        Installation switch
-        {
-            null                          => ModStatus.NotInstalled,
-            { IsComplete: false }         => ModStatus.Incomplete,
-            { InstalledTag: null }        => ModStatus.UnknownVersion,
-            _ when LatestRelease is not null
-                && Installation.InstalledTag != LatestRelease.Tag
-                                          => ModStatus.UpdateAvailable,
-            _                             => ModStatus.Installed
-        };
+        Installation is null ? ModStatus.NotInstalled : ModStatus.Installed;
+
+    public bool IsOutOfDate =>
+        Installation?.InstalledTag is { } installed
+        && LatestRelease is { } latest
+        && installed != latest.Tag;
+
+    public bool IsUpToDate =>
+        Installation?.InstalledTag is { } installed
+        && LatestRelease?.Tag == installed;
 
     public void Update(ModRelease release) =>
         _latestRelease = release;
@@ -126,19 +126,16 @@ public sealed record ModRelease(string Tag, Uri DownloadUri);
 
 public sealed record ModInstallation(
     string? InstalledTag,
-    bool IsComplete);
+    bool HasDedicatedCopy = true);
 
 public enum ModStatus
 {
     NotInstalled,
-    Installed,
-    UpdateAvailable,
-    UnknownVersion,
-    Incomplete
+    Installed
 }
 ```
 
-`Mod` notably validates that `AssetName` and `InstallFolder` are simple names that cannot escape the plugins directory. Tags remain opaque strings: an update exists when the remote tag differs from the installed tag.
+`Mod` notably validates that `AssetName` and `InstallFolder` are simple names that cannot escape the plugins directory. Tags remain opaque strings: an update exists when the remote tag differs from the installed tag, and an installation whose tag is unknown is neither out of date nor up to date.
 
 Network errors are not part of the entity and remain in the use-case result or ViewModel. A simple `IReadOnlyList<Mod>` is sufficient while the list has no rules of its own; a `ModList` entity will be introduced only if real collective behavior appears.
 

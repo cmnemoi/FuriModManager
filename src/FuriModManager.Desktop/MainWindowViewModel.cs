@@ -83,6 +83,7 @@ public sealed class ModViewModel : NotifyBase
     private readonly InstallMod _installMod;
     private readonly UninstallMod _uninstallMod;
     private readonly bool _canAct;
+    private readonly AsyncCommand _installCommand;
     private readonly AsyncCommand _uninstallCommand;
     private string _status;
 
@@ -97,7 +98,9 @@ public sealed class ModViewModel : NotifyBase
             ? Describe(_mod)
             : Localization.Format("ErrorFormat", Localization.Describe(loaded.Failure));
         // @spec mod::reinstalls-over-an-existing-file
-        InstallCommand = new AsyncCommand(InstallAsync, () => _canAct);
+        // @spec update::offers-no-action-when-up-to-date
+        _installCommand = new AsyncCommand(InstallAsync, () => _canAct && IsInstallVisible);
+        InstallCommand = _installCommand;
         _uninstallCommand = new AsyncCommand(UninstallAsync, () => IsUninstallVisible);
         UninstallCommand = _uninstallCommand;
     }
@@ -111,6 +114,9 @@ public sealed class ModViewModel : NotifyBase
         : Localization.Text("VersionUnavailable");
     // @spec install-state::action-is-named-after-the-state
     public string InstallLabel => Localization.Text(_mod.Installation is null ? "Install" : "Update");
+    /// Installing the version already on disk would rewrite an identical file for nothing.
+    // @spec update::offers-no-action-when-up-to-date
+    public bool IsInstallVisible => !_mod.IsUpToDate;
     // @spec uninstall::offers-action-for-dedicated-copy
     public bool IsUninstallVisible => _mod.Installation?.HasDedicatedCopy == true;
     public string UninstallLabel => Localization.Text("Uninstall");
@@ -119,10 +125,14 @@ public sealed class ModViewModel : NotifyBase
     public ICommand UninstallCommand { get; }
 
     // @spec install-state::version-comes-from-the-recorded-tag
-    private static string Describe(Mod mod) => mod.Installation switch
+    // @spec update::shows-the-out-of-date-state
+    private static string Describe(Mod mod) => mod switch
     {
-        null => Localization.Text("StatusNotInstalled"),
-        { InstalledTag: { } tag } => Localization.Format("StatusInstalledVersion", tag),
+        { Installation: null } => Localization.Text("StatusNotInstalled"),
+        { IsUpToDate: true } => Localization.Text("StatusUpToDate"),
+        { IsOutOfDate: true } => Localization.Format(
+            "StatusUpdateAvailable", mod.Installation!.InstalledTag, mod.LatestRelease!.Tag),
+        { Installation.InstalledTag: { } tag } => Localization.Format("StatusInstalledVersion", tag),
         _ => Localization.Text("StatusInstalledUnknownVersion")
     };
 
@@ -136,7 +146,10 @@ public sealed class ModViewModel : NotifyBase
             OnPropertyChanged(nameof(Version));
             // @spec install-state::action-is-named-after-the-state
             OnPropertyChanged(nameof(InstallLabel));
+            // @spec update::refreshes-state-after-updating
+            OnPropertyChanged(nameof(IsInstallVisible));
             OnPropertyChanged(nameof(IsUninstallVisible));
+            _installCommand.NotifyCanExecuteChanged();
             _uninstallCommand.NotifyCanExecuteChanged();
         }
         // @spec i18n::wraps-unexpected-failures
@@ -156,7 +169,10 @@ public sealed class ModViewModel : NotifyBase
             await _uninstallMod.ExecuteAsync(_game, _mod);
             Status = Describe(_mod);
             OnPropertyChanged(nameof(InstallLabel));
+            // @spec update::offers-no-action-when-up-to-date
+            OnPropertyChanged(nameof(IsInstallVisible));
             OnPropertyChanged(nameof(IsUninstallVisible));
+            _installCommand.NotifyCanExecuteChanged();
             _uninstallCommand.NotifyCanExecuteChanged();
         }
         // @spec i18n::wraps-unexpected-failures

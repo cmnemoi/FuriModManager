@@ -462,6 +462,175 @@ public sealed class FeatureTests
         Assert.Equal("Installer", Culture.In(Localization.French, () => view.InstallLabel));
     }
 
+    // @spec update::detects-a-differing-tag
+    // @spec update::stays-silent-on-an-unknown-version
+    // @spec update::stays-silent-when-the-release-is-unknown
+    [Theory]
+    [InlineData("v0.9", "v1.0", true, false)]
+    [InlineData("v1.0", "v1.0", false, true)]
+    [InlineData(null, "v1.0", false, false)]
+    [InlineData("v0.9", null, false, false)]
+    public void An_update_exists_only_when_both_versions_are_known_and_differ(
+        string? installedTag, string? latestTag, bool outOfDate, bool upToDate)
+    {
+        var mod = TestMod();
+        mod.Install(new ModInstallation(installedTag));
+        if (latestTag is not null)
+            mod.Update(new ModRelease(latestTag, new Uri("https://example.test/mod.dll")));
+
+        Assert.Equal(outOfDate, mod.IsOutOfDate);
+        Assert.Equal(upToDate, mod.IsUpToDate);
+    }
+
+    // @spec update::detects-a-differing-tag
+    [Fact]
+    public void A_mod_that_is_not_installed_is_never_out_of_date()
+    {
+        var mod = TestMod();
+        mod.Update(new ModRelease("v1.0", new Uri("https://example.test/mod.dll")));
+
+        Assert.False(mod.IsOutOfDate);
+        Assert.False(mod.IsUpToDate);
+    }
+
+    // @spec update::detects-a-differing-tag
+    [Fact]
+    public async Task Each_listed_mod_carries_its_own_up_to_date_state()
+    {
+        var behind = TestMod("behind");
+        var current = TestMod("current");
+        var useCase = new LoadModList(new FakeReleases(),
+            new FakeInstalledMods { Existing = new ModInstallation("v0.9") });
+        var upToDate = new LoadModList(new FakeReleases(),
+            new FakeInstalledMods { Existing = new ModInstallation("v1.0") });
+
+        await useCase.ExecuteAsync(Game(), [behind]);
+        await upToDate.ExecuteAsync(Game(), [current]);
+
+        Assert.True(behind.IsOutOfDate);
+        Assert.True(current.IsUpToDate);
+    }
+
+    // @spec update::stays-silent-when-the-release-is-unknown
+    [Fact]
+    public async Task A_mod_whose_release_is_unreachable_is_not_reported_out_of_date()
+    {
+        var mod = TestMod("bad");
+        var useCase = new LoadModList(
+            new FakeReleases { FailingModId = "bad" },
+            new FakeInstalledMods { Existing = new ModInstallation("v0.9") });
+
+        var loaded = Assert.Single(await useCase.ExecuteAsync(Game(), [mod]));
+
+        Assert.NotNull(loaded.Failure);
+        Assert.False(mod.IsOutOfDate);
+        var view = new ModViewModel(Game(), loaded, Install(), Uninstall());
+        Assert.True(view.IsInstallVisible);
+        Assert.Equal("Update", Culture.In(Localization.English, () => view.InstallLabel));
+    }
+
+    // @spec update::shows-the-out-of-date-state
+    [Fact]
+    public void An_out_of_date_mod_says_so_with_both_versions_in_both_languages()
+    {
+        var view = Culture.In(Localization.English, () => Listed("v0.9"));
+
+        Assert.Equal("Update available (v0.9 → v1.0)", view.Status);
+        Assert.Equal("Mise à jour disponible (v0.9 → v1.0)", Culture.In(Localization.French, () => Listed("v0.9")).Status);
+    }
+
+    // @spec update::shows-the-out-of-date-state
+    // @spec update::offers-no-action-when-up-to-date
+    [Fact]
+    public void An_up_to_date_mod_says_so_and_is_offered_no_installation()
+    {
+        var english = Culture.In(Localization.English, () => Listed("v1.0"));
+        var french = Culture.In(Localization.French, () => Listed("v1.0"));
+
+        Assert.Equal("Up to date", english.Status);
+        Assert.Equal("À jour", french.Status);
+        Assert.False(english.IsInstallVisible);
+        Assert.False(english.InstallCommand.CanExecute(null));
+    }
+
+    // @spec update::offers-no-action-when-up-to-date
+    [Fact]
+    public void An_out_of_date_or_unknown_mod_is_offered_the_update_action()
+    {
+        Assert.True(Listed("v0.9").IsInstallVisible);
+        Assert.True(Listed(null).IsInstallVisible);
+        Assert.Equal("Update", Culture.In(Localization.English, () => Listed(null).InstallLabel));
+    }
+
+    // @spec update::refreshes-state-after-updating
+    [Fact]
+    public void A_successful_update_makes_the_mod_up_to_date_without_reloading_the_list()
+    {
+        var view = Culture.In(Localization.English, () => Listed("v0.9"));
+        var notified = new List<string?>();
+        view.PropertyChanged += (_, arguments) => notified.Add(arguments.PropertyName);
+
+        Culture.In(Localization.English, () =>
+        {
+            view.InstallCommand.Execute(null);
+            return 0;
+        });
+
+        Assert.Equal("Up to date", view.Status);
+        Assert.False(view.IsInstallVisible);
+        Assert.Contains(nameof(view.IsInstallVisible), notified);
+    }
+
+    // @spec update::refreshes-state-after-updating
+    [Fact]
+    public void A_failed_update_keeps_the_mod_out_of_date_and_retryable()
+    {
+        var scenario = new InstallScenario(ModFrameworkState.Installed);
+        scenario.Installed.FailInstall = true;
+        var view = Culture.In(Localization.English, () => Listed("v0.9", scenario));
+
+        Culture.In(Localization.English, () =>
+        {
+            view.InstallCommand.Execute(null);
+            return 0;
+        });
+
+        Assert.Equal("v0.9", scenario.Mod.Installation?.InstalledTag);
+        Assert.True(scenario.Mod.IsOutOfDate);
+        Assert.StartsWith("Error:", view.Status);
+        Assert.True(view.IsInstallVisible);
+        Assert.Equal("Update", Culture.In(Localization.English, () => view.InstallLabel));
+    }
+
+    // @spec update::offers-no-action-when-up-to-date
+    [Fact]
+    public async Task Uninstalling_an_up_to_date_mod_lets_the_player_install_it_again()
+    {
+        var scenario = new InstallScenario(ModFrameworkState.Installed);
+        scenario.Mod.Install(new ModInstallation("v1.0"));
+        scenario.Mod.Update(new ModRelease("v1.0", new Uri("https://example.test/mod.dll")));
+        scenario.Installed.Existing = scenario.Mod.Installation;
+
+        await scenario.UninstallAsync();
+        await scenario.InstallAsync();
+
+        Assert.True(scenario.Mod.IsUpToDate);
+        Assert.Equal("v1.0", scenario.Mod.Installation?.InstalledTag);
+    }
+
+    private static ModViewModel Listed(string? installedTag, InstallScenario? scenario = null)
+    {
+        scenario ??= new InstallScenario(ModFrameworkState.Installed);
+        scenario.Mod.Install(new ModInstallation(installedTag));
+        scenario.Installed.Existing = scenario.Mod.Installation;
+        scenario.Mod.Update(new ModRelease("v1.0", new Uri("https://example.test/mod.dll")));
+        return new ModViewModel(Game(), new LoadedMod(scenario.Mod), scenario.Subject, scenario.UninstallSubject);
+    }
+
+    private static InstallMod Install() => new InstallScenario(ModFrameworkState.Installed).Subject;
+
+    private static UninstallMod Uninstall() => new InstallScenario(ModFrameworkState.Installed).UninstallSubject;
+
     private static GameInstallation Game() => new("/games/Furi");
 
     private static string TempRoot() => Path.Combine(Path.GetTempPath(), $"fmm-test-{Guid.NewGuid():N}");

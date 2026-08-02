@@ -78,6 +78,17 @@ public sealed class Mod
     public ModInstallation? Installation { get; private set; }
     public ModStatus Status => Installation is null ? ModStatus.NotInstalled : ModStatus.Installed;
 
+    /// Tags are opaque: two known tags that differ mean an update, nothing more.
+    // @spec update::detects-a-differing-tag
+    // @spec update::stays-silent-on-an-unknown-version
+    // @spec update::stays-silent-when-the-release-is-unknown
+    public bool IsOutOfDate =>
+        Installation?.InstalledTag is { } installed && LatestRelease is { } latest && installed != latest.Tag;
+
+    // @spec update::detects-a-differing-tag
+    public bool IsUpToDate =>
+        Installation?.InstalledTag is { } installed && LatestRelease?.Tag == installed;
+
     public void Update(ModRelease release) => LatestRelease = release;
     public void Install(ModInstallation installation) => Installation = installation;
 
