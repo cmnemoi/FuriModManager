@@ -87,7 +87,7 @@ Mods known at the start of the project:
 
 The asset names above match the published releases: `FuriReverseBossOrder.dll` is indeed the asset for “Custom Boss Order,” despite the naming difference.
 
-The catalog will initially be a small JSON file embedded in the application. Each entry will contain only the required information:
+The catalog is a small JSON file, published in a gist and kept embedded in the application as the offline copy. Each entry contains only the required information:
 
 ```json
 {
@@ -99,7 +99,7 @@ The catalog will initially be a small JSON file embedded in the application. Eac
 }
 ```
 
-A remote catalog is intentionally deferred. It becomes useful only if new mods must be published without releasing a new manager version.
+The list is read online at startup so a new mod reaches players without releasing a new manager version; the embedded copy is used only when the published one cannot be read (`docs/specs/05-fetch-the-catalog-online.md`).
 
 ## Looking up latest versions
 
@@ -181,7 +181,6 @@ The end user must not need to install .NET.
 ## Initially out of scope
 
 - automatic manager updates;
-- remote catalog;
 - management of mods from arbitrary authors;
 - support for other games;
 - automatic rollback to older versions;
@@ -195,7 +194,7 @@ The end user must not need to install .NET.
 - quick access to `BepInEx/LogOutput.log`;
 - diagnostic export to simplify support;
 - BepInEx integrity checking and repair;
-- remote catalog maintained in the manager repository.
+- caching the published catalog between runs.
 
 ## Decisions made
 

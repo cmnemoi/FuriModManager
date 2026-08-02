@@ -98,7 +98,16 @@ public enum ModFrameworkState
 }
 
 public sealed record LoadedMod(Mod Mod, Failure? Failure = null);
-public sealed record ApplicationState(GameInstallation? Game, IReadOnlyList<LoadedMod> Mods, Failure? Failure)
+
+/// A listing that is not published comes from the manager's own copy and may be out of date.
+// @spec catalog::falls-back-to-embedded-list
+public sealed record CatalogListing(IReadOnlyList<Mod> Mods, bool IsPublished);
+
+public sealed record ApplicationState(
+    GameInstallation? Game,
+    IReadOnlyList<LoadedMod> Mods,
+    Failure? Failure,
+    bool IsCatalogPublished = true)
 {
     public bool IsGameFound => Game is not null;
 }

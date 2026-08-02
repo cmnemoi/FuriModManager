@@ -10,7 +10,7 @@ Extreme Programming, **WIP of 1**: only one vertical slice in progress, split by
 
 Work order: **spec → tests → code**.
 
-- The current slice is a file in `docs/specs/`. Read it before writing anything. Slices `01` through `03` are delivered; none is in progress.
+- The current slice is a file in `docs/specs/`. Read it before writing anything. Slices `01` through `05` are delivered; none is in progress.
 - Every spec rule has a stable identifier (`{#mod::installs-latest-release}`).
 - Every corresponding test and implementation point carries `// @spec mod::installs-latest-release`. A rule without a linked test is not implemented.
 - Do not implement anything the spec places out of scope, even if it is easy. Propose it as the next slice.
@@ -44,13 +44,14 @@ Non-negotiable (details in `docs/ARCHITECTURE.md`):
 
 ## Do not add without a concrete need
 
-DI container, MediatR/CQRS, generic repository, Unit of Work, domain events, an abstraction for every `System.IO` call, remote catalog, cache, fallback, or additional project splitting. Automatic manager updates, telemetry, support for other games, and mods from arbitrary authors are out of scope.
+DI container, MediatR/CQRS, generic repository, Unit of Work, domain events, an abstraction for every `System.IO` call, catalog cache, or additional project splitting. Automatic manager updates, telemetry, support for other games, and mods from arbitrary authors are out of scope.
 
 Ask before adding a NuGet dependency.
 
 ## Useful facts
 
 - Furi Steam AppID: **423230**. Detection: `steamapps/appmanifest_423230.acf`, then check for `Furi.exe`.
+- Catalog: published as `furi-mods.json` in gist `5d459f84484dce93df2caf99eef3b052`, read from its revisionless raw URL. `mods.json` stays embedded as the offline copy; keep both in the same format. Adding a mod means editing the gist, not releasing the manager.
 - BepInEx: **5.4.23.5**, asset `BepInEx_win_x64_5.4.23.5.zip`, including on Linux/Proton (Furi is a Windows x64 executable). The version is hard-coded and pinned, never “latest.” Never overwrite a recognized existing installation.
 - Mod versions: GitHub release tag (`/releases/latest`), with the asset found by the exact catalog name. No hard-coded download URL.
 - Installation: temporary file → dedicated directory → tag recorded **only after** success.

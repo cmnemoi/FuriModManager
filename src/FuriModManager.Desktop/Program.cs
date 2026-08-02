@@ -25,11 +25,11 @@ internal static class Program
     {
         FindFuriGame findGame = SteamAdapters.FindFuriSteamGame;
         IsFuriRunning isRunning = ProcessAdapters.IsFuriProcessRunning;
-        ModCatalog catalog = new EmbeddedModCatalog();
+        var catalog = new LoadCatalog(new GistModCatalog(Http), new EmbeddedModCatalog());
         ModReleaseSource releases = new GitHubModReleaseSource(Http);
         ModFramework framework = new BepInExModFramework(Http);
         InstalledMods installed = new FileSystemInstalledMods();
-        var load = new LoadApplication(findGame, new LoadModList(catalog, releases, installed));
+        var load = new LoadApplication(findGame, catalog, new LoadModList(releases, installed));
         var install = new InstallMod(new InstallModFramework(isRunning, framework), releases, installed);
         var uninstall = new UninstallMod(isRunning, installed);
         return new MainWindowViewModel(load, install, uninstall);

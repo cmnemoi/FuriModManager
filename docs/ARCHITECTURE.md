@@ -37,6 +37,7 @@ src/
 │   │   └── InstalledMods.cs
 │   │
 │   ├── LoadApplication.cs
+│   ├── LoadCatalog.cs
 │   ├── LoadModList.cs
 │   ├── InstallModFramework.cs
 │   ├── InstallMod.cs
@@ -46,7 +47,9 @@ src/
 │   ├── FindFuriSteamGame.cs
 │   ├── FindFuriGameInDirectory.cs
 │   ├── IsFuriProcessRunning.cs
+│   ├── ModCatalogJson.cs
 │   ├── EmbeddedModCatalog.cs
+│   ├── GistModCatalog.cs
 │   ├── GitHubModReleaseSource.cs
 │   ├── BepInExModFramework.cs
 │   └── FileSystemInstalledMods.cs
@@ -183,13 +186,14 @@ public interface ModCatalog
 }
 ```
 
-The first implementation loads an embedded JSON file:
+Two implementations read the same JSON format, one from the published gist and one from the embedded copy:
 
 ```text
+ModCatalog ← GistModCatalog
 ModCatalog ← EmbeddedModCatalog
 ```
 
-A future `RemoteJsonModCatalog` implementation may load the same format from a Gist or GitHub file. No cache, fallback, or merge mechanism is planned before that need actually exists.
+Choosing between them is a business rule, so it lives in the `LoadCatalog` use case, not in an adapter: the published list wins, the embedded copy is used only when the published one is unreachable, invalid, empty, or unsafe. No cache or merge mechanism is planned before that need actually exists.
 
 ### Releases
 
@@ -274,7 +278,7 @@ Application startup:
 
 1. finds Furi;
 2. inspects the mod framework;
-3. loads the catalog;
+3. loads the catalog through `LoadCatalog`, and reports when the embedded copy was used;
 4. builds the initial list.
 
 ### `LoadModList`
@@ -341,8 +345,10 @@ FindFuriGame findFuriGame = (directory, cancellationToken) =>
 IsFuriRunning isFuriRunning =
     ProcessAdapters.IsFuriProcessRunning;
 
-ModCatalog catalog =
-    new EmbeddedModCatalog();
+LoadCatalog catalog =
+    new LoadCatalog(
+        new GistModCatalog(httpClient),
+        new EmbeddedModCatalog());
 
 ModReleaseSource releases =
     new GitHubModReleaseSource(httpClient);
@@ -389,7 +395,7 @@ The architecture currently does not introduce:
 - a Unit of Work;
 - domain events;
 - an abstraction around every `System.IO` call;
-- a remote catalog, cache, or fallback;
+- a cache of the published catalog, or a merge between the published and embedded lists;
 - further splitting into projects or subdirectories.
 
 These elements will be added only if justified by a concrete need.

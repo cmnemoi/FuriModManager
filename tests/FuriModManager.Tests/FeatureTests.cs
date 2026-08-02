@@ -42,7 +42,7 @@ public sealed class FeatureTests
             """;
 
         var error = await Assert.ThrowsAsync<ModManagerException>(() =>
-            EmbeddedModCatalog.ReadAsync(new MemoryStream(Encoding.UTF8.GetBytes(json))));
+            ModCatalogJson.ReadAsync(new MemoryStream(Encoding.UTF8.GetBytes(json))));
 
         Assert.Equal(FailureReason.CatalogEntryUnsafe, error.Failure.Reason);
     }
@@ -54,7 +54,8 @@ public sealed class FeatureTests
         var catalog = new FakeCatalog(TestMod());
         FindFuriGame findGame = _ => Task.FromResult<GameInstallation?>(null);
         var useCase = new LoadApplication(findGame,
-            new LoadModList(catalog, new FakeReleases(), new FakeInstalledMods()));
+            new LoadCatalog(catalog, catalog),
+            new LoadModList(new FakeReleases(), new FakeInstalledMods()));
 
         var state = await useCase.ExecuteAsync();
 
@@ -68,12 +69,12 @@ public sealed class FeatureTests
     [Fact]
     public async Task Mod_list_reports_the_latest_version_and_the_installation_status()
     {
-        var notInstalled = new LoadModList(new FakeCatalog(TestMod()), new FakeReleases(), new FakeInstalledMods());
-        var installed = new LoadModList(new FakeCatalog(TestMod()), new FakeReleases(),
+        var notInstalled = new LoadModList(new FakeReleases(), new FakeInstalledMods());
+        var installed = new LoadModList(new FakeReleases(),
             new FakeInstalledMods { Existing = new ModInstallation("v0.9") });
 
-        var fresh = Assert.Single(await notInstalled.ExecuteAsync(Game()));
-        var restored = Assert.Single(await installed.ExecuteAsync(Game()));
+        var fresh = Assert.Single(await notInstalled.ExecuteAsync(Game(), [TestMod()]));
+        var restored = Assert.Single(await installed.ExecuteAsync(Game(), [TestMod()]));
 
         Assert.Equal(ModStatus.NotInstalled, fresh.Mod.Status);
         Assert.Equal("v1.0", fresh.Mod.LatestRelease?.Tag);
@@ -88,9 +89,9 @@ public sealed class FeatureTests
         var good = TestMod("good");
         var bad = TestMod("bad");
         var releases = new FakeReleases { FailingModId = "bad" };
-        var useCase = new LoadModList(new FakeCatalog(good, bad), releases, new FakeInstalledMods());
+        var useCase = new LoadModList(releases, new FakeInstalledMods());
 
-        var result = await useCase.ExecuteAsync(Game());
+        var result = await useCase.ExecuteAsync(Game(), [good, bad]);
 
         Assert.Collection(result,
             item => Assert.Null(item.Failure),

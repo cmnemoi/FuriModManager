@@ -52,6 +52,9 @@
   <data name="ErrorFormat" xml:space="preserve">
     <value>Error: {0}</value>
   </data>
+  <data name="CatalogOutdated" xml:space="preserve">
+    <value>The mod list could not be refreshed online: it may be out of date.</value>
+  </data>
 
   <data name="Unexpected" xml:space="preserve">
     <value>Something went wrong. You can try again.</value>

@@ -14,6 +14,7 @@ public sealed class MainWindowViewModel(
     private bool _isLoading;
     private string _gameMessage = Localization.Text("SearchingGame");
     private string? _error;
+    private string? _notice;
 
     public ObservableCollection<ModViewModel> Mods { get; } = [];
     public bool IsLoading { get => _isLoading; private set => Set(ref _isLoading, value); }
@@ -29,10 +30,24 @@ public sealed class MainWindowViewModel(
     }
     public bool HasError => !string.IsNullOrWhiteSpace(Error);
 
+    /// Informative only: every action stays available while it is shown.
+    // @spec catalog::reports-fallback-to-player
+    public string? Notice
+    {
+        get => _notice;
+        private set
+        {
+            if (Set(ref _notice, value))
+                OnPropertyChanged(nameof(HasNotice));
+        }
+    }
+    public bool HasNotice => !string.IsNullOrWhiteSpace(Notice);
+
     public async Task LoadAsync()
     {
         IsLoading = true;
         Error = null;
+        Notice = null;
         try
         {
             var state = await loadApplication.ExecuteAsync();
@@ -44,6 +59,8 @@ public sealed class MainWindowViewModel(
             }
 
             GameMessage = Localization.Format("GameFound", state.Game!.RootDirectory);
+            // @spec catalog::reports-fallback-to-player
+            Notice = state.IsCatalogPublished ? null : Localization.Text("CatalogOutdated");
             foreach (var loaded in state.Mods)
                 Mods.Add(new ModViewModel(state.Game, loaded, installMod, uninstallMod));
         }

@@ -5,7 +5,7 @@
 
 A desktop application to install, update and uninstall [Furi](https://www.thegamebakers.com/furi/) mods in one click, on Windows and on Linux through Steam/Proton.
 
-It finds your Furi installation, installs [BepInEx 5](https://github.com/BepInEx/BepInEx) if needed, and keeps the mods from the catalog up to date with their latest GitHub release (WIP).
+It finds your Furi installation, installs [BepInEx 5](https://github.com/BepInEx/BepInEx) if needed, and keeps the mods from the catalog up to date with their latest GitHub release.
 
 ![mod demo](docs/images/mod_demo.png)
 

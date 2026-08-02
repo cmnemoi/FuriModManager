@@ -52,6 +52,9 @@
   <data name="ErrorFormat" xml:space="preserve">
     <value>Erreur : {0}</value>
   </data>
+  <data name="CatalogOutdated" xml:space="preserve">
+    <value>La liste des mods n’a pas pu être actualisée en ligne : elle est peut-être obsolète.</value>
+  </data>
 
   <data name="Unexpected" xml:space="preserve">
     <value>Une erreur inattendue s’est produite. Vous pouvez réessayer.</value>

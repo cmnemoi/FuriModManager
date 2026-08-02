@@ -1,14 +1,36 @@
 namespace FuriModManager.Core;
 
-public sealed class LoadModList(ModCatalog catalog, ModReleaseSource releases, InstalledMods installedMods)
+public sealed class LoadCatalog(ModCatalog published, ModCatalog embedded)
+{
+    // @spec catalog::loads-published-list
+    // @spec catalog::validates-published-list
+    // @spec catalog::falls-back-to-embedded-list
+    public async Task<CatalogListing> ExecuteAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var mods = await published.GetModsAsync(cancellationToken);
+            if (mods.Count > 0)
+                return new CatalogListing(mods, true);
+        }
+        // An unreachable, invalid, empty or unsafe published list is never fatal: the manager keeps its own copy.
+        catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+        }
+
+        return new CatalogListing(await embedded.GetModsAsync(cancellationToken), false);
+    }
+}
+
+public sealed class LoadModList(ModReleaseSource releases, InstalledMods installedMods)
 {
     // @spec mod::lists-catalog-with-latest-version
     // @spec mod::keeps-listing-when-release-lookup-fails
     public async Task<IReadOnlyList<LoadedMod>> ExecuteAsync(
         GameInstallation game,
+        IReadOnlyList<Mod> mods,
         CancellationToken cancellationToken = default)
     {
-        var mods = await catalog.GetModsAsync(cancellationToken);
         var result = new List<LoadedMod>(mods.Count);
 
         foreach (var mod in mods)
@@ -33,16 +55,23 @@ public sealed class LoadModList(ModCatalog catalog, ModReleaseSource releases, I
     }
 }
 
-public sealed class LoadApplication(FindFuriGame findGame, LoadModList loadMods)
+public sealed class LoadApplication(FindFuriGame findGame, LoadCatalog loadCatalog, LoadModList loadMods)
 {
     // @spec game::detects-furi-via-steam
     // @spec game::reports-missing-game
     public async Task<ApplicationState> ExecuteAsync(CancellationToken cancellationToken = default)
     {
         var game = await findGame(cancellationToken);
-        return game is null
-            ? new ApplicationState(null, [], new Failure(FailureReason.GameNotFound))
-            : new ApplicationState(game, await loadMods.ExecuteAsync(game, cancellationToken), null);
+        if (game is null)
+            return new ApplicationState(null, [], new Failure(FailureReason.GameNotFound));
+
+        // @spec catalog::reports-fallback-to-player
+        var catalog = await loadCatalog.ExecuteAsync(cancellationToken);
+        return new ApplicationState(
+            game,
+            await loadMods.ExecuteAsync(game, catalog.Mods, cancellationToken),
+            null,
+            catalog.IsPublished);
     }
 }
 

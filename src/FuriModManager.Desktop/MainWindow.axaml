@@ -8,6 +8,7 @@
       <TextBlock Text="{Binding GameMessage}" TextWrapping="Wrap" />
       <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" />
       <TextBlock Text="{Binding Error}" Foreground="IndianRed" TextWrapping="Wrap" IsVisible="{Binding HasError}" />
+      <TextBlock Text="{Binding Notice}" Foreground="Goldenrod" TextWrapping="Wrap" IsVisible="{Binding HasNotice}" />
 
       <ItemsControl ItemsSource="{Binding Mods}">
         <ItemsControl.ItemTemplate>
