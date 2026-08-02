@@ -1,3 +1,17 @@
 [tools]
 dotnet = "10"
 act = "latest"
+
+[tasks.publish]
+description = "Publish self-contained Windows and Linux releases"
+run = '''
+set -eu
+rm -rf dist
+for rid in win-x64 linux-x64; do
+  dotnet publish src/FuriModManager.Desktop -c Release -r "$rid" --self-contained \
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None
+done
+mv dist/win-x64/FuriModManager.Desktop.exe dist/FuriModManager-win-x64.exe
+mv dist/linux-x64/FuriModManager.Desktop dist/FuriModManager-linux-x64
+tar -C dist -czf dist/FuriModManager-linux-x64.tar.gz FuriModManager-linux-x64
+'''
