@@ -1,0 +1,68 @@
+docs/specs/07-refresh-the-mod-list.md
+  s_b0ba110859e4e2::t_9918d86bfdc905 1-26,28,30,32-43,47-56
+  s_ea630a38f9cc80::t_021f841b5c2ea1 27,29,31,44-46
+src/FuriModManager.Desktop/MainWindowViewModel.cs
+  s_b0ba110859e4e2::t_8809e0ca9d9fe0 22-31
+  s_ea630a38f9cc80::t_0046e4d2196b12 44,47,63-68
+  s_b0ba110859e4e2::t_ff79c3f679000d 17,20-21,45-46,69
+tests/FuriModManager.Tests/RefreshTests.cs
+  s_b0ba110859e4e2::t_1d9b5b5dac94ec 75
+  s_b0ba110859e4e2::t_a16a2489adeb23 1-40,42,44,46-47,54-58,60-74,76-98,100-161
+  s_b0ba110859e4e2::t_a08218fed216d9 45,48-51
+  s_ea630a38f9cc80::t_8728cd9735130d 41,43,52-53,59,99
+src/FuriModManager.Desktop/MainWindow.axaml
+  s_b0ba110859e4e2::t_5a22d764a1308a 8-17
+tests/FuriModManager.Tests/CatalogTests.cs
+  s_ea630a38f9cc80::t_374adfdd380b02 18,20,22,24-25,28,32,37,56-69,71,80,82-83,86,88,93,95-96,99,101,107,110,123,125-126,130,132-134,138-139,148
+src/FuriModManager.Infrastructure/ModCatalogJson.cs
+  s_ea630a38f9cc80::t_3ef5766966b02b 6,10
+docs/specs/08-remove-embedded-mod-catalog.md
+  s_ea630a38f9cc80::t_7a9e36d9dd945d 1-63
+tests/FuriModManager.Tests/FeatureTests.cs
+  s_ea630a38f9cc80::t_e4d5fb911db89d 57
+src/FuriModManager.Core/UseCases.cs
+  s_ea630a38f9cc80::t_0de91a4b48b5c2 3,5-6,12-14,18,67-69,73
+src/FuriModManager.Core/Domain.cs
+  s_ea630a38f9cc80::t_44d2642722c9ab 119
+  s_ea630a38f9cc80::t_2e29c937d649fd 21,114
+docs/ARCHITECTURE.md
+  s_b0ba110859e4e2::t_af9b91dfadee75 272
+  s_ea630a38f9cc80::t_591b470dfaffe6 185,191,276,328-329,347,393
+src/FuriModManager.Desktop/Strings.resx
+  s_b0ba110859e4e2::t_8d8a05929b3880 31-33
+  s_ea630a38f9cc80::t_c1d39a4979cd49 83,86-89
+src/FuriModManager.Desktop/Program.cs
+  s_ea630a38f9cc80::t_8575cd84d1b68c 28
+docs/specs/05-fetch-the-catalog-online.md
+  s_ea630a38f9cc80::t_e81ea56f77433b 5,15,37,44-45
+src/FuriModManager.Desktop/Strings.fr.resx
+  s_b0ba110859e4e2::t_1301113e793013 31-33
+  s_ea630a38f9cc80::t_858e7e4830604f 83,86-89
+docs/FUNCTIONAL_ANALYSIS.md
+  s_b0ba110859e4e2::t_c96e1a9a07799b 160
+  s_ea630a38f9cc80::t_984dfddc4d1cfb 90,102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "d7c662680e380de03f89ca15e7acadd20df1590f",
+  "prompts": {},
+  "sessions": {
+    "s_b0ba110859e4e2": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "019fc981-871e-7098-971a-67ae748fc249",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "Charles-Meldhine Madi Mnemoi <icdk5b4zf@relay.firefox.com>"
+    },
+    "s_ea630a38f9cc80": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "019fc9e4-5e66-7478-aed1-f920975fa00c",
+        "model": "gpt-5.6-luna"
+      },
+      "human_author": "Charles-Meldhine Madi Mnemoi <icdk5b4zf@relay.firefox.com>"
+    }
+  }
+}
