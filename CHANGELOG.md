@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/cmnemoi/FuriModManager/compare/v1.3.0...v1.4.0) (2026-08-03)
+
+
+### Features
+
+* use published catalog as sole source ([d7c6626](https://github.com/cmnemoi/FuriModManager/commit/d7c662680e380de03f89ca15e7acadd20df1590f))
+
 ## [1.3.0](https://github.com/cmnemoi/FuriModManager/compare/v1.2.0...v1.3.0) (2026-08-02)
 
 
