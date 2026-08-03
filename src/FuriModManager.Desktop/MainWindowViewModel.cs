@@ -14,10 +14,21 @@ public sealed class MainWindowViewModel(
     private bool _isLoading;
     private string _gameMessage = Localization.Text("SearchingGame");
     private string? _error;
-    private string? _notice;
+    private AsyncCommand? _refreshCommand;
 
     public ObservableCollection<ModViewModel> Mods { get; } = [];
-    public bool IsLoading { get => _isLoading; private set => Set(ref _isLoading, value); }
+    public string RefreshLabel => Localization.Text("RefreshMods");
+    // @spec refresh::prevents-concurrent-refreshes
+    public ICommand RefreshCommand => _refreshCommand ??= new AsyncCommand(LoadAsync, () => !IsLoading);
+    public bool IsLoading
+    {
+        get => _isLoading;
+        private set
+        {
+            if (Set(ref _isLoading, value))
+                _refreshCommand?.NotifyCanExecuteChanged();
+        }
+    }
     public string GameMessage { get => _gameMessage; private set => Set(ref _gameMessage, value); }
     public string? Error
     {
@@ -30,24 +41,14 @@ public sealed class MainWindowViewModel(
     }
     public bool HasError => !string.IsNullOrWhiteSpace(Error);
 
-    /// Informative only: every action stays available while it is shown.
-    // @spec catalog::reports-fallback-to-player
-    public string? Notice
-    {
-        get => _notice;
-        private set
-        {
-            if (Set(ref _notice, value))
-                OnPropertyChanged(nameof(HasNotice));
-        }
-    }
-    public bool HasNotice => !string.IsNullOrWhiteSpace(Notice);
-
+    // Startup and manual refresh deliberately share the same published catalog and mod-state loading path.
+    // @spec refresh::reloads-the-mod-list
+    // @spec refresh::recalculates-update-availability
+    // @spec catalog::keeps-current-list-on-refresh-failure
     public async Task LoadAsync()
     {
         IsLoading = true;
         Error = null;
-        Notice = null;
         try
         {
             var state = await loadApplication.ExecuteAsync();
@@ -59,8 +60,13 @@ public sealed class MainWindowViewModel(
             }
 
             GameMessage = Localization.Format("GameFound", state.Game!.RootDirectory);
-            // @spec catalog::reports-fallback-to-player
-            Notice = state.IsCatalogPublished ? null : Localization.Text("CatalogOutdated");
+            if (state.Failure is not null)
+            {
+                Error = Localization.Describe(state.Failure);
+                return;
+            }
+
+            Mods.Clear();
             foreach (var loaded in state.Mods)
                 Mods.Add(new ModViewModel(state.Game, loaded, installMod, uninstallMod));
         }

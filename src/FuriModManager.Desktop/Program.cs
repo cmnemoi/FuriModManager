@@ -25,7 +25,7 @@ internal static class Program
     {
         FindFuriGame findGame = SteamAdapters.FindFuriSteamGame;
         IsFuriRunning isRunning = ProcessAdapters.IsFuriProcessRunning;
-        var catalog = new LoadCatalog(new GistModCatalog(Http), new EmbeddedModCatalog());
+        var catalog = new LoadCatalog(new GistModCatalog(Http));
         ModReleaseSource releases = new GitHubModReleaseSource(Http);
         ModFramework framework = new BepInExModFramework(Http);
         InstalledMods installed = new FileSystemInstalledMods();

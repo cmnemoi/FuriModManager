@@ -48,7 +48,6 @@ src/
 │   ├── FindFuriGameInDirectory.cs
 │   ├── IsFuriProcessRunning.cs
 │   ├── ModCatalogJson.cs
-│   ├── EmbeddedModCatalog.cs
 │   ├── GistModCatalog.cs
 │   ├── GitHubModReleaseSource.cs
 │   ├── BepInExModFramework.cs
@@ -183,14 +182,13 @@ public interface ModCatalog
 }
 ```
 
-Two implementations read the same JSON format, one from the published gist and one from the embedded copy:
+The catalog is read from the published gist:
 
 ```text
 ModCatalog ← GistModCatalog
-ModCatalog ← EmbeddedModCatalog
 ```
 
-Choosing between them is a business rule, so it lives in the `LoadCatalog` use case, not in an adapter: the published list wins, the embedded copy is used only when the published one is unreachable, invalid, empty, or unsafe. No cache or merge mechanism is planned before that need actually exists.
+`LoadCatalog` reports a catalog failure when the published list is unreachable, invalid, empty, or unsafe. There is no embedded copy, cache, or merge mechanism.
 
 ### Releases
 
@@ -271,11 +269,11 @@ This adapter manages the DLL and small local JSON state together. Installation f
 
 ### `LoadApplication`
 
-Application startup:
+Application startup and player-requested list refresh:
 
 1. finds Furi;
 2. inspects the mod framework;
-3. loads the catalog through `LoadCatalog`, and reports when the embedded copy was used;
+3. loads the published catalog through `LoadCatalog`, and reports a localized error if it cannot be loaded;
 4. builds the initial list.
 
 ### `LoadModList`
@@ -327,6 +325,8 @@ Checks belong in use cases and must not exist only in ViewModels.
 
 Manual selection calls `FindFuriGame` with the selected directory. Without a directory, the same port starts automatic Steam discovery. In both cases, the adapter notably checks for `Furi.exe` before producing a `GameInstallation`.
 
+The refresh action reuses `LoadApplication`, replaces the displayed mod ViewModels after a successful published-catalog load, and keeps the current list when the reload fails. No separate refresh abstraction or catalog cache is needed.
+
 ## Composition
 
 `Program.cs` is the composition root:
@@ -344,8 +344,7 @@ IsFuriRunning isFuriRunning =
 
 LoadCatalog catalog =
     new LoadCatalog(
-        new GistModCatalog(httpClient),
-        new EmbeddedModCatalog());
+        new GistModCatalog(httpClient));
 
 ModReleaseSource releases =
     new GitHubModReleaseSource(httpClient);
@@ -368,7 +367,6 @@ tests/
 └── FuriModManager.Tests/
     ├── ModTests.cs
     ├── InstallModTests.cs
-    └── EmbeddedModCatalogTests.cs
 ```
 
 Priority checks are:
@@ -392,7 +390,7 @@ The architecture currently does not introduce:
 - a Unit of Work;
 - domain events;
 - an abstraction around every `System.IO` call;
-- a cache of the published catalog, or a merge between the published and embedded lists;
+- a cache of the published catalog;
 - further splitting into projects or subdirectories.
 
 These elements will be added only if justified by a concrete need.

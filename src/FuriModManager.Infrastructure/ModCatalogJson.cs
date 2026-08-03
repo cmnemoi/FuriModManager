@@ -3,11 +3,11 @@ using FuriModManager.Core;
 
 namespace FuriModManager.Infrastructure;
 
-/// The catalog format, shared by the published list and the manager's own copy.
+/// The catalog format published by the project.
 public static class ModCatalogJson
 {
     // @spec catalog::rejects-unsafe-install-paths
-    // @spec catalog::validates-published-list
+    // @spec catalog::reports-published-catalog-failure
     public static async Task<IReadOnlyList<Mod>> ReadAsync(Stream stream, CancellationToken cancellationToken = default)
     {
         var entries = await JsonSerializer.DeserializeAsync<List<Entry>>(

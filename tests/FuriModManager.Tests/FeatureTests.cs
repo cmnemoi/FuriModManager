@@ -54,7 +54,7 @@ public sealed class FeatureTests
         var catalog = new FakeCatalog(TestMod());
         FindFuriGame findGame = _ => Task.FromResult<GameInstallation?>(null);
         var useCase = new LoadApplication(findGame,
-            new LoadCatalog(catalog, catalog),
+            new LoadCatalog(catalog),
             new LoadModList(new FakeReleases(), new FakeInstalledMods()));
 
         var state = await useCase.ExecuteAsync();
@@ -256,16 +256,6 @@ public sealed class FeatureTests
 
         Assert.Null(scenario.Mod.Installation);
         Assert.Null(scenario.Installed.LastInstalledTag);
-    }
-
-    // @spec mod::lists-catalog-with-latest-version
-    [Fact]
-    public async Task Embedded_catalog_contains_the_three_published_mods()
-    {
-        var mods = await new EmbeddedModCatalog().GetModsAsync();
-
-        Assert.Equal(3, mods.Count);
-        Assert.Contains(mods, mod => mod.AssetName == "FuriReverseBossOrder.dll");
     }
 
     // @spec game::detects-furi-via-steam

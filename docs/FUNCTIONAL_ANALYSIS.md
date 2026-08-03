@@ -87,7 +87,7 @@ Mods known at the start of the project:
 
 The asset names above match the published releases: `FuriReverseBossOrder.dll` is indeed the asset for “Custom Boss Order,” despite the naming difference.
 
-The catalog is a small JSON file, published in a gist and kept embedded in the application as the offline copy. Each entry contains only the required information:
+The catalog is a small JSON file, published in a gist and loaded from that published source. There is no embedded or offline copy. Each entry contains only the required information:
 
 ```json
 {
@@ -99,7 +99,7 @@ The catalog is a small JSON file, published in a gist and kept embedded in the a
 }
 ```
 
-The list is read online at startup so a new mod reaches players without releasing a new manager version; the embedded copy is used only when the published one cannot be read (`docs/specs/05-fetch-the-catalog-online.md`).
+The list is read online at startup and whenever the player refreshes it, so a new mod reaches players without releasing a new manager version. If it cannot be loaded, the manager reports a localized error and does not display a catalog (`docs/specs/05-fetch-the-catalog-online.md`, `docs/specs/07-refresh-the-mod-list.md`, `docs/specs/08-remove-embedded-mod-catalog.md`).
 
 ## Looking up latest versions
 
@@ -157,6 +157,7 @@ A single window is sufficient:
 - BepInEx state;
 - `All`, `Installed`, and `Updates` filters;
 - one card per mod with name, description, version, and primary action;
+- a button to refresh the catalog and update availability;
 - buttons to open the mods directory and the mod's GitHub page.
 
 Possible mod states:

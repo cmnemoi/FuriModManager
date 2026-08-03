@@ -7,7 +7,4 @@
   <ItemGroup>
     <ProjectReference Include="../FuriModManager.Core/FuriModManager.Core.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="mods.json" />
-  </ItemGroup>
 </Project>

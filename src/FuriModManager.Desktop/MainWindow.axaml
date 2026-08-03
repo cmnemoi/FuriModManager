@@ -5,16 +5,19 @@
   <ScrollViewer>
     <StackPanel Margin="32" Spacing="20">
 
-      <StackPanel Spacing="4">
-        <TextBlock Classes="eyebrow" Text="GAME MODDING" />
-        <TextBlock Classes="title" Text="FURI MOD MANAGER" />
-        <TextBlock Classes="gamepath" Text="{Binding GameMessage}" TextWrapping="Wrap" Margin="0,4,0,0" />
-      </StackPanel>
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Grid.Column="0" Spacing="4">
+          <TextBlock Classes="eyebrow" Text="GAME MODDING" />
+          <TextBlock Classes="title" Text="FURI MOD MANAGER" />
+          <TextBlock Classes="gamepath" Text="{Binding GameMessage}" TextWrapping="Wrap" Margin="0,4,0,0" />
+        </StackPanel>
+        <!-- @spec refresh::reloads-the-mod-list -->
+        <Button Grid.Column="1" Classes="action" Content="{Binding RefreshLabel}"
+                Command="{Binding RefreshCommand}" VerticalAlignment="Top" />
+      </Grid>
 
       <ProgressBar Classes="scan" IsIndeterminate="True" IsVisible="{Binding IsLoading}" />
       <TextBlock Classes="error" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding HasError}" />
-      <TextBlock Classes="notice" Text="{Binding Notice}" TextWrapping="Wrap" IsVisible="{Binding HasNotice}" />
-
       <ItemsControl ItemsSource="{Binding Mods}">
         <ItemsControl.ItemTemplate>
           <DataTemplate>

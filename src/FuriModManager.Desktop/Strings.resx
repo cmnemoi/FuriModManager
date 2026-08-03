@@ -28,6 +28,9 @@
   <data name="Uninstall" xml:space="preserve">
     <value>Uninstall</value>
   </data>
+  <data name="RefreshMods" xml:space="preserve">
+    <value>Refresh mod list</value>
+  </data>
   <data name="StatusNotInstalled" xml:space="preserve">
     <value>Not installed</value>
   </data>
@@ -58,10 +61,6 @@
   <data name="ErrorFormat" xml:space="preserve">
     <value>Error: {0}</value>
   </data>
-  <data name="CatalogOutdated" xml:space="preserve">
-    <value>The mod list could not be refreshed online: it may be out of date.</value>
-  </data>
-
   <data name="Unexpected" xml:space="preserve">
     <value>Something went wrong. You can try again.</value>
   </data>
@@ -81,10 +80,13 @@
     <value>The BepInEx package contains an unsafe entry. Nothing was extracted.</value>
   </data>
   <data name="CatalogEmpty" xml:space="preserve">
-    <value>The built-in mod catalogue is empty.</value>
+    <value>The published mod catalogue is empty.</value>
   </data>
   <data name="CatalogEntryUnsafe" xml:space="preserve">
-    <value>The built-in mod catalogue contains an invalid entry.</value>
+    <value>The published mod catalogue contains an invalid entry.</value>
+  </data>
+  <data name="CatalogUnavailable" xml:space="preserve">
+    <value>The published mod catalogue could not be loaded.</value>
   </data>
   <data name="RepositoryInvalid" xml:space="preserve">
     <value>This mod declares an invalid repository.</value>

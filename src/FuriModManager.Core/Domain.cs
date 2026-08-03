@@ -18,6 +18,7 @@ public enum FailureReason
     PackageUnsafe,
     CatalogEmpty,
     CatalogEntryUnsafe,
+    CatalogUnavailable,
     RepositoryInvalid,
     ReleaseNotFound,
     AssetNotFound
@@ -110,15 +111,12 @@ public enum ModFrameworkState
 
 public sealed record LoadedMod(Mod Mod, Failure? Failure = null);
 
-/// A listing that is not published comes from the manager's own copy and may be out of date.
-// @spec catalog::falls-back-to-embedded-list
-public sealed record CatalogListing(IReadOnlyList<Mod> Mods, bool IsPublished);
+public sealed record CatalogListing(IReadOnlyList<Mod> Mods, Failure? Failure = null);
 
 public sealed record ApplicationState(
     GameInstallation? Game,
     IReadOnlyList<LoadedMod> Mods,
-    Failure? Failure,
-    bool IsCatalogPublished = true)
+    Failure? Failure)
 {
     public bool IsGameFound => Game is not null;
 }

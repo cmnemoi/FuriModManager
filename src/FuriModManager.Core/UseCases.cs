@@ -1,24 +1,22 @@
 namespace FuriModManager.Core;
 
-public sealed class LoadCatalog(ModCatalog published, ModCatalog embedded)
+public sealed class LoadCatalog(ModCatalog published)
 {
-    // @spec catalog::loads-published-list
-    // @spec catalog::validates-published-list
-    // @spec catalog::falls-back-to-embedded-list
+    // @spec catalog::uses-published-source-only
+    // @spec catalog::reports-published-catalog-failure
     public async Task<CatalogListing> ExecuteAsync(CancellationToken cancellationToken = default)
     {
         try
         {
             var mods = await published.GetModsAsync(cancellationToken);
-            if (mods.Count > 0)
-                return new CatalogListing(mods, true);
+            return mods.Count > 0
+                ? new CatalogListing(mods)
+                : new CatalogListing([], new Failure(FailureReason.CatalogUnavailable));
         }
-        // An unreachable, invalid, empty or unsafe published list is never fatal: the manager keeps its own copy.
         catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
+            return new CatalogListing([], new Failure(FailureReason.CatalogUnavailable, exception.Message));
         }
-
-        return new CatalogListing(await embedded.GetModsAsync(cancellationToken), false);
     }
 }
 
@@ -65,13 +63,14 @@ public sealed class LoadApplication(FindFuriGame findGame, LoadCatalog loadCatal
         if (game is null)
             return new ApplicationState(null, [], new Failure(FailureReason.GameNotFound));
 
-        // @spec catalog::reports-fallback-to-player
         var catalog = await loadCatalog.ExecuteAsync(cancellationToken);
+        if (catalog.Failure is not null)
+            return new ApplicationState(game, [], catalog.Failure);
+
         return new ApplicationState(
             game,
             await loadMods.ExecuteAsync(game, catalog.Mods, cancellationToken),
-            null,
-            catalog.IsPublished);
+            null);
     }
 }
 

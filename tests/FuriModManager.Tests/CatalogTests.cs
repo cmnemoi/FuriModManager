@@ -15,26 +15,26 @@ public sealed class CatalogTests
             "repository": "owner/repository", "asset": "published.dll", "installFolder": "Published" } ]
         """;
 
-    // @spec catalog::loads-published-list
+    // @spec catalog::uses-published-source-only
     [Fact]
-    public async Task The_published_list_replaces_the_embedded_one()
+    public async Task The_published_list_is_displayed()
     {
-        var listing = await new LoadCatalog(Catalog("published"), Catalog("embedded")).ExecuteAsync();
+        var listing = await new LoadCatalog(Catalog("published")).ExecuteAsync();
 
-        Assert.True(listing.IsPublished);
-        Assert.Equal("published", Assert.Single(listing.Mods).Id);
+        Assert.Null(listing.Failure);
+        Assert.Equal(["published"], listing.Mods.Select(mod => mod.Id));
     }
 
-    // @spec catalog::loads-published-list
+    // @spec catalog::uses-published-source-only
     [Fact]
     public async Task A_mod_removed_from_the_published_list_is_no_longer_listed()
     {
-        var listing = await new LoadCatalog(Catalog("kept"), Catalog("kept", "dropped")).ExecuteAsync();
+        var listing = await new LoadCatalog(Catalog("kept")).ExecuteAsync();
 
         Assert.Equal(["kept"], listing.Mods.Select(mod => mod.Id));
     }
 
-    // @spec catalog::loads-published-list
+    // @spec catalog::uses-published-source-only
     [Fact]
     public async Task The_published_list_is_read_from_the_gist_without_a_hard_coded_revision()
     {
@@ -53,10 +53,22 @@ public sealed class CatalogTests
         Assert.EndsWith("/raw/furi-mods.json", uri);
     }
 
-    // @spec catalog::validates-published-list
-    // @spec catalog::falls-back-to-embedded-list
+    // @spec catalog::reports-published-catalog-failure
+    [Theory]
+    [InlineData("not json at all")]
+    [InlineData("[]")]
+    [InlineData("null")]
+    public async Task An_unusable_published_list_returns_a_catalog_error(string body)
+    {
+        var listing = await new LoadCatalog(Gist(body)).ExecuteAsync();
+
+        Assert.Empty(listing.Mods);
+        Assert.Equal(FailureReason.CatalogUnavailable, listing.Failure?.Reason);
+    }
+
+    // @spec catalog::reports-published-catalog-failure
     [Fact]
-    public async Task An_unsafe_published_entry_discards_the_whole_published_list()
+    public async Task An_unsafe_published_entry_returns_a_catalog_error_without_partial_entries()
     {
         const string unsafeList = """
             [ { "id": "safe", "name": "Safe", "description": "", "repository": "owner/repository",
@@ -65,50 +77,37 @@ public sealed class CatalogTests
                 "asset": "escape.dll", "installFolder": "../escape" } ]
             """;
 
-        var listing = await new LoadCatalog(Gist(unsafeList), Catalog("embedded")).ExecuteAsync();
+        var listing = await new LoadCatalog(Gist(unsafeList)).ExecuteAsync();
 
-        Assert.False(listing.IsPublished);
-        Assert.Equal(["embedded"], listing.Mods.Select(mod => mod.Id));
+        Assert.Empty(listing.Mods);
+        Assert.Equal(FailureReason.CatalogUnavailable, listing.Failure?.Reason);
     }
 
-    // @spec catalog::falls-back-to-embedded-list
-    [Theory]
-    [InlineData("not json at all")]
-    [InlineData("[]")]
-    [InlineData("null")]
-    public async Task An_unusable_published_list_falls_back_to_the_embedded_one(string body)
-    {
-        var listing = await new LoadCatalog(Gist(body), Catalog("embedded")).ExecuteAsync();
-
-        Assert.False(listing.IsPublished);
-        Assert.Equal(["embedded"], listing.Mods.Select(mod => mod.Id));
-    }
-
-    // @spec catalog::falls-back-to-embedded-list
+    // @spec catalog::reports-published-catalog-failure
     [Fact]
-    public async Task An_unreachable_published_list_falls_back_to_the_embedded_one()
+    public async Task An_unreachable_published_list_returns_a_catalog_error()
     {
         var unreachable = new GistModCatalog(new HttpClient(
             new StubHandler(_ => throw new HttpRequestException("No network"))));
 
-        var listing = await new LoadCatalog(unreachable, Catalog("embedded")).ExecuteAsync();
+        var listing = await new LoadCatalog(unreachable).ExecuteAsync();
 
-        Assert.False(listing.IsPublished);
-        Assert.Equal(["embedded"], listing.Mods.Select(mod => mod.Id));
+        Assert.Empty(listing.Mods);
+        Assert.Equal(FailureReason.CatalogUnavailable, listing.Failure?.Reason);
     }
 
-    // @spec catalog::falls-back-to-embedded-list
+    // @spec catalog::reports-published-catalog-failure
     [Fact]
-    public async Task A_cancelled_load_is_not_mistaken_for_an_unusable_published_list()
+    public async Task A_cancelled_load_is_not_mistaken_for_a_catalog_error()
     {
         using var cancellation = new CancellationTokenSource();
         await cancellation.CancelAsync();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            new LoadCatalog(Catalog("published"), Catalog("embedded")).ExecuteAsync(cancellation.Token));
+            new LoadCatalog(Catalog("published")).ExecuteAsync(cancellation.Token));
     }
 
-    // @spec catalog::bounds-the-wait-for-the-published-list
+    // @spec catalog::bounds-published-catalog-wait
     [Fact]
     public async Task A_published_list_that_never_answers_does_not_hold_up_the_start()
     {
@@ -121,39 +120,23 @@ public sealed class CatalogTests
             TimeSpan.FromMilliseconds(50));
         var stopwatch = Stopwatch.StartNew();
 
-        var listing = await new LoadCatalog(silent, Catalog("embedded")).ExecuteAsync();
+        var listing = await new LoadCatalog(silent).ExecuteAsync();
 
-        Assert.False(listing.IsPublished);
-        Assert.Equal(["embedded"], listing.Mods.Select(mod => mod.Id));
+        Assert.Empty(listing.Mods);
+        Assert.Equal(FailureReason.CatalogUnavailable, listing.Failure?.Reason);
         Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(5), $"Waited {stopwatch.Elapsed}.");
     }
 
-    // @spec catalog::reports-fallback-to-player
-    [Fact]
-    public async Task The_published_list_shows_the_mods_without_any_notice()
-    {
-        var view = await LoadedViewModel(Catalog("published"), Localization.English);
-
-        Assert.False(view.HasNotice);
-        Assert.Null(view.Notice);
-        Assert.Equal("Mod published", Assert.Single(view.Mods).Name);
-    }
-
-    // @spec catalog::reports-fallback-to-player
-    // @spec catalog::falls-back-to-embedded-list
+    // @spec catalog::reports-published-catalog-failure
     [Theory]
-    [InlineData("en", "The mod list could not be refreshed online: it may be out of date.")]
-    [InlineData("fr", "La liste des mods n’a pas pu être actualisée en ligne : elle est peut-être obsolète.")]
-    public async Task The_player_is_told_when_the_shown_list_is_the_embedded_one(string language, string expected)
+    [InlineData("en", "The published mod catalogue could not be loaded.")]
+    [InlineData("fr", "Le catalogue de mods publié n’a pas pu être chargé.")]
+    public async Task The_player_sees_a_localized_catalog_error(string language, string expected)
     {
         var view = await LoadedViewModel(Gist("not json at all"), Localization.Choose(new CultureInfo(language)));
 
-        Assert.True(view.HasNotice);
-        Assert.Equal(expected, view.Notice);
-        // The mods stay fully usable offline: they are listed, with their actions.
-        var mod = Assert.Single(view.Mods);
-        Assert.Equal("Mod embedded", mod.Name);
-        Assert.True(mod.InstallCommand.CanExecute(null));
+        Assert.Empty(view.Mods);
+        Assert.Equal(expected, view.Error);
     }
 
     private static async Task<MainWindowViewModel> LoadedViewModel(ModCatalog published, CultureInfo language)
@@ -162,7 +145,7 @@ public sealed class CatalogTests
         var releases = new FakeReleases();
         var load = new LoadApplication(
             _ => Task.FromResult<GameInstallation?>(new GameInstallation("/games/Furi")),
-            new LoadCatalog(published, Catalog("embedded")),
+            new LoadCatalog(published),
             new LoadModList(releases, installed));
         var view = Culture.In(language, () => new MainWindowViewModel(
             load,
