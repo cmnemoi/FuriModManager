@@ -10,3 +10,5 @@ updates:
     groups:
       nuget:
         patterns: ["*"]
+        # Major versions get their own pull request: one that breaks does not block the others.
+        update-types: [minor, patch]
